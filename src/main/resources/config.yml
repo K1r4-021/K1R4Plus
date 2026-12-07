@@ -21,6 +21,23 @@ commands:
   store: true
   pvp: true
 
+# XP level loss after death:
+# floor(base + deaths_linear*d + days_linear*t
+#       + deaths_squared*d^2 + days_squared*t^2 + interaction*d*t)
+# where d = total deaths / deaths_per_unit and
+#       t = days of playtime / days_per_unit (time offline is excluded).
+death_xp_penalty:
+  enabled: true
+  max_levels: 5
+  deaths_per_unit: 10.0
+  days_per_unit: 30.0
+  base: 1.0
+  deaths_linear: 1.0
+  days_linear: 1.0
+  deaths_squared: 0.25
+  days_squared: 0.25
+  interaction: 0.25
+
 spawn_proc:
   pvp_arena:
     world: world

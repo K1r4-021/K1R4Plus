@@ -21,8 +21,6 @@ public class Death_event implements Listener {
 
     private final K1R4Plus plugin = K1R4Plus.getInstance();
 
-    private static int LEVEL_DECREASE;
-
     private final Set<UUID> deadPlayers = new HashSet<>();
 
     @EventHandler
@@ -51,6 +49,10 @@ public class Death_event implements Listener {
 
         // Save TOTAL XP instead of just the level
         plugin.getConfig().set(path + "experience", player.getTotalExperience());
+        int levelsToLose = plugin.getConfig().getBoolean("death_xp_penalty.enabled", true)
+                ? calculateDeathXpPenalty(player)
+                : 0;
+        plugin.getConfig().set(path + "xp_levels_lost", levelsToLose);
 
         plugin.saveConfig();
 
@@ -82,10 +84,11 @@ public class Death_event implements Listener {
             String path = "Death." + player.getUniqueId() + ".";
 
             int totalXP = plugin.getConfig().getInt(path + "experience", 0);
+            int levelsToLose = plugin.getConfig().getInt(path + "xp_levels_lost", 0);
 
             plugin.getConfig().set(path + "experience", null);
+            plugin.getConfig().set(path + "xp_levels_lost", null);
             plugin.saveConfig();
-            LEVEL_DECREASE = 1;
 
             new BukkitRunnable() {
                 @Override
@@ -96,17 +99,70 @@ public class Death_event implements Listener {
 
                     player.giveExp(totalXP);
 
-                    // Remove one level while preserving the XP bar
-                    ExperienceUtil.removeLevels(player, LEVEL_DECREASE);
+                    int currentLevel = player.getLevel();
+                    int levelsToApply = levelsToLose;
+                    if (levelsToApply > currentLevel) {
+                        levelsToApply = currentLevel - Math.min(7, currentLevel);
+                    }
 
-                    player.sendMessage(
-                            ChatColor.GREEN +
-                                    "Feeling a pity on you, I decided to reduce only "
-                                    + LEVEL_DECREASE +
-                                    " XP level."
-                    );
+                    if (levelsToApply > 0) {
+                        ExperienceUtil.removeLevels(player, levelsToApply);
+                        player.sendMessage(ChatColor.GREEN + "You lost "
+                                + levelsToApply + " XP level"
+                                + (levelsToApply == 1 ? "" : "s") + " on death.");
+                    }
                 }
             }.runTaskLater(plugin, 1L);
         }
+    }
+
+    private int calculateDeathXpPenalty(Player player) {
+        int maxLevels = Math.max(0, plugin.getConfig().getInt("death_xp_penalty.max_levels", 100));
+        if (maxLevels == 0) {
+            return 0;
+        }
+
+        double deathsPerUnit = positiveConfig("deaths_per_unit", 10.0);
+        double daysPerUnit = positiveConfig("days_per_unit", 30.0);
+        double deaths = player.getStatistic(org.bukkit.Statistic.DEATHS) / deathsPerUnit;
+        double playtimeDays = player.getStatistic(org.bukkit.Statistic.PLAY_ONE_MINUTE)
+                / 20.0 / 60.0 / 60.0 / 24.0;
+        double days = playtimeDays / daysPerUnit;
+
+        double levels = nonNegativeConfig("base", 1.0)
+                + nonNegativeConfig("deaths_linear", 1.0) * deaths
+                + nonNegativeConfig("days_linear", 1.0) * days
+                + nonNegativeConfig("deaths_squared", 0.25) * deaths * deaths
+                + nonNegativeConfig("days_squared", 0.25) * days * days
+                + nonNegativeConfig("interaction", 0.25) * deaths * days;
+
+        if (Double.isNaN(levels)) {
+            plugin.getLogger().warning("Invalid death_xp_penalty polynomial; no XP levels will be removed.");
+            return 0;
+        }
+        if (!Double.isFinite(levels) || levels >= maxLevels) {
+            return maxLevels;
+        }
+        return Math.max(0, (int) Math.floor(levels));
+    }
+
+    private double positiveConfig(String key, double defaultValue) {
+        double value = plugin.getConfig().getDouble("death_xp_penalty." + key, defaultValue);
+        if (!Double.isFinite(value) || value <= 0.0) {
+            plugin.getLogger().warning("death_xp_penalty." + key
+                    + " must be greater than zero; using " + defaultValue + ".");
+            return defaultValue;
+        }
+        return value;
+    }
+
+    private double nonNegativeConfig(String key, double defaultValue) {
+        double value = plugin.getConfig().getDouble("death_xp_penalty." + key, defaultValue);
+        if (!Double.isFinite(value) || value < 0.0) {
+            plugin.getLogger().warning("death_xp_penalty." + key
+                    + " must be zero or greater; using " + defaultValue + ".");
+            return defaultValue;
+        }
+        return value;
     }
 }

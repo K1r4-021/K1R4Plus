@@ -67,7 +67,33 @@ When a player dies, K1R4Plus:
 - Saves the player's total experience and death location.
 - Announces the death coordinates and dimension.
 - Restores saved experience on respawn.
-- Removes one XP level while preserving the remaining XP bar.
+- Applies a configurable XP-level penalty based on the player's total deaths and accumulated in-game playtime.
+- Preserves the remaining XP bar when the penalty is within the player's current levels.
+- If the penalty exceeds the player's level, removes enough levels to leave the player at level 7 (or lower if they had fewer than 7 levels).
+
+The penalty uses a capped polynomial. The default formula uses `d = total deaths / 10` and `t = days of playtime / 30`. Playtime is accumulated while the player is online; time spent offline does not count.
+
+```text
+floor(1 + d + t + 0.25*d^2 + 0.25*t^2 + 0.25*d*t)
+```
+
+By default, the result is capped at five levels. Tune or disable the penalty in `config.yml`:
+
+```yaml
+death_xp_penalty:
+  enabled: true
+  max_levels: 5
+  deaths_per_unit: 10.0
+  days_per_unit: 30.0
+  base: 1.0
+  deaths_linear: 1.0
+  days_linear: 1.0
+  deaths_squared: 0.25
+  days_squared: 0.25
+  interaction: 0.25
+```
+
+The penalty is calculated when the player dies and applied after their saved XP is restored on respawn. The time factor uses total in-game playtime, not calendar time since first join.
 
 ## Bed and rest system
 

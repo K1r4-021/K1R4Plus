@@ -5,10 +5,18 @@ import org.bukkit.entity.Player;
 public class ExperienceUtil {
 
     public static void removeLevels(Player player, int levels) {
+        if (levels <= 0) {
+            return;
+        }
 
-        int totalXp = getTotalExperience(player);
+        if (levels > player.getLevel()) {
+            player.setExp(0);
+            player.setLevel(0);
+            player.setTotalExperience(0);
+            return;
+        }
 
-        int targetLevel = Math.max(0, player.getLevel() - levels);
+        int targetLevel = player.getLevel() - levels;
 
         int xpToKeep = getTotalExperienceForLevel(targetLevel) + Math.round(player.getExp() * player.getExpToLevel());
 
