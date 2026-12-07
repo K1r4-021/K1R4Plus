@@ -1,0 +1,39 @@
+# K1R4Plus configuration
+# Coordinates use block/world coordinates. Set radius to 0 to disable an area.
+
+# All features are enabled by default.
+features:
+  bed_leave: true
+  server_join: true
+  death: true
+  server_leave: true
+  entity_transport: true
+  mount: true
+  command_listener: true
+  spawn_protection: true
+  pvp_arena: true
+
+commands:
+  die: true
+  return: true
+  home: true
+  loc: true
+  store: true
+  pvp: true
+
+spawn_proc:
+  pvp_arena:
+    world: world
+    x: 0.5
+    y: 64.0
+    z: 0.5
+    radius: 16.0
+
+pvp_arena:
+  enabled: true
+  world: world
+  spawn:
+    x: 0.5
+    y: 64.0
+    z: 0.5
+  radius: 16.0

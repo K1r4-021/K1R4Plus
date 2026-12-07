@@ -1,0 +1,65 @@
+name: K1R4Plus
+version: '${project.version}'
+main: me.k1r4.plus.K1R4Plus
+description: '${project.description}'
+author: K1R4_021
+website: https://github.com/K1r4-021/K1R4Plus
+api-version: '26.3'
+load: POSTWORLD
+
+commands:
+  die:
+    description: Kill your player
+    permission: k1r4plus.command.die
+    usage: /<command>
+  return:
+    description: Use this command to teleport back to your last death location
+    permission: k1r4plus.command.return
+    usage: /<command> [player]
+  home:
+    description: Teleports you back to your respawn point or world spawn point
+    permission: k1r4plus.command.home
+    usage: /<command>
+  loc:
+    description: Gives the coordinates of the requested player
+    permission: k1r4plus.command.loc
+    usage: /<command> <player>
+    aliases: [locate, location]
+  store:
+    description: Stores the id of the entity in the holder's inventory
+    permission: k1r4plus.command.store
+    usage: /<command> <entity_id> <entity_name>
+  pvp:
+    description: Teleports you to the PvP arena
+    permission: k1r4plus.command.pvp
+    usage: /<command>
+
+permissions:
+  k1r4plus.command.die:
+    description: Allows player to use /die
+    default: true
+  k1r4plus.command.return:
+    description: Allows player to use /return
+    default: true
+  k1r4plus.command.home:
+    description: Allows player to use /home
+    default: true
+  k1r4plus.command.loc:
+    description: Allows player to use /loc
+    default: true
+  k1r4plus.command.store:
+    description: Allows player to use /store
+    default: true
+  k1r4plus.command.pvp:
+    description: Allows player to use /pvp
+    default: true
+  k1r4plus.*:
+    description: Grants access to every K1R4Plus command
+    default: op
+    children:
+      k1r4plus.command.die: true
+      k1r4plus.command.return: true
+      k1r4plus.command.home: true
+      k1r4plus.command.loc: true
+      k1r4plus.command.store: true
+      k1r4plus.command.pvp: true
